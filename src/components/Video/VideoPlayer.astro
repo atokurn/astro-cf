@@ -1,0 +1,61 @@
+---
+interface Props {
+  videoUrl?: string;
+  title: string;
+}
+
+const { videoUrl } = Astro.props;
+---
+
+<div class="video-player-wrapper">
+  {videoUrl ? (
+    <video 
+      class="video-player" 
+      controls 
+      controlslist="nodownload"
+      poster="/placeholder-video.jpg"
+    >
+      <source src={videoUrl.includes('whatbox.ca') ? `/api/video?url=${encodeURIComponent(videoUrl)}` : videoUrl} type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+  ) : (
+    <div class="video-placeholder">
+      <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+      <p>Video not available</p>
+    </div>
+  )}
+</div>
+
+<style>
+  .video-player-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  
+  .video-player {
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+  
+  .video-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    gap: var(--spacing-md);
+  }
+  
+  .video-placeholder p {
+    font-size: 18px;
+  }
+</style>

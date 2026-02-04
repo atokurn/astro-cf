@@ -1,0 +1,241 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Layout/Header.astro';
+import Footer from '@/components/Layout/Footer.astro';
+import VideoPlayer from '@/components/Video/VideoPlayer.astro';
+import { getDonghuaDetail, getDonghuaEpisodes } from '@/lib/api/donghua';
+
+const { id, episode } = Astro.params;
+
+if (!id || !episode) {
+  return Astro.redirect('/donghua');
+}
+
+const episodeNum = parseInt(episode);
+
+let donghua;
+let episodes;
+let currentEpisode;
+let error;
+
+try {
+  [donghua, episodes] = await Promise.all([
+    getDonghuaDetail(id),
+    getDonghuaEpisodes(id)
+  ]);
+  
+  currentEpisode = episodes.find(ep => ep.number === episodeNum);
+} catch (e) {
+  error = e instanceof Error ? e.message : 'Failed to load episode';
+  console.error('Error fetching watch data:', e);
+}
+
+const prevEpisode = episodes?.find(ep => ep.number === episodeNum - 1);
+const nextEpisode = episodes?.find(ep => ep.number === episodeNum + 1);
+---
+
+<BaseLayout title={donghua && currentEpisode ? `${donghua.title} - Episode ${episodeNum} - StreamHub` : 'Watch - StreamHub'}>
+  <Header />
+  
+  <main class="container section">
+    {error || !donghua || !currentEpisode ? (
+      <div class="error-message">
+        <h2>Episode Not Found</h2>
+        <p>{error || 'The episode you are looking for does not exist'}</p>
+        <a href={id ? `/donghua/${id}` : '/donghua'} class="btn btn-primary mt-lg">
+          {id ? 'Back to Donghua' : 'Browse Donghua'}
+        </a>
+      </div>
+    ) : (
+      <>
+        <div class="watch-header">
+          <a href={`/donghua/${id}`} class="back-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            Back to {donghua.title}
+          </a>
+        </div>
+        
+        <VideoPlayer 
+          videoUrl={currentEpisode.videoUrl || currentEpisode.servers?.[0]?.url}
+          title={`Episode ${episodeNum}`}
+        />
+        
+        <div class="watch-info">
+          <h1 class="watch-title">Episode {episodeNum}</h1>
+          {currentEpisode.title && (
+            <h2 class="watch-subtitle">{currentEpisode.title}</h2>
+          )}
+        </div>
+        
+        <div class="episode-navigation">
+          {prevEpisode ? (
+            <a href={`/donghua/watch/${id}/${prevEpisode.number}`} class="nav-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              Previous Episode
+            </a>
+          ) : (
+            <div class="nav-btn-placeholder"></div>
+          )}
+          
+          {nextEpisode ? (
+            <a href={`/donghua/watch/${id}/${nextEpisode.number}`} class="nav-btn nav-btn-next">
+              Next Episode
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </a>
+          ) : (
+            <div class="nav-btn-placeholder"></div>
+          )}
+        </div>
+        
+        {episodes && episodes.length > 1 && (
+          <div class="all-episodes">
+            <h3 class="all-episodes-title">All Episodes</h3>
+            <div class="episodes-list">
+              {episodes.map((ep) => (
+                <a 
+                  href={`/donghua/watch/${id}/${ep.number}`}
+                  class={`episode-item ${ep.number === episodeNum ? 'active' : ''}`}
+                >
+                  {ep.number}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </>
+    )}
+  </main>
+  
+  <Footer />
+</BaseLayout>
+
+<style>
+  .watch-header {
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color var(--transition-fast);
+  }
+  
+  .back-link:hover {
+    color: var(--color-accent-green);
+  }
+  
+  .watch-info {
+    margin-top: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+  }
+  
+  .watch-title {
+    font-size: 28px;
+    margin-bottom: var(--spacing-xs);
+  }
+  
+  .watch-subtitle {
+    font-size: 20px;
+    font-weight: var(--font-weight-regular);
+    color: var(--color-text-secondary);
+  }
+  
+  .episode-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-2xl);
+  }
+  
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-lg);
+    background-color: var(--color-accent-green);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-normal);
+  }
+  
+  .nav-btn:hover {
+    background-color: var(--color-accent-green-hover);
+    transform: translateY(-2px);
+  }
+  
+  .nav-btn-placeholder {
+    flex: 1;
+  }
+  
+  .all-episodes {
+    margin-top: var(--spacing-2xl);
+    padding-top: var(--spacing-2xl);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .all-episodes-title {
+    font-size: 20px;
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .episodes-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+  }
+  
+  .episode-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 50px;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-normal);
+  }
+  
+  .episode-item:hover {
+    background-color: var(--color-bg-card);
+    color: var(--color-text-primary);
+  }
+  
+  .episode-item.active {
+    background-color: var(--color-accent-green);
+    color: var(--color-text-primary);
+  }
+  
+  .error-message {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-lg);
+  }
+  
+  @media (max-width: 768px) {
+    .episode-navigation {
+      flex-direction: column;
+    }
+    
+    .nav-btn-placeholder {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  export const prerender = false;
+</script>

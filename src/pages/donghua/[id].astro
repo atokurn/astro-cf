@@ -1,0 +1,315 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Layout/Header.astro';
+import Footer from '@/components/Layout/Footer.astro';
+import { getDonghuaDetail, getDonghuaEpisodes } from '@/lib/api/donghua';
+
+const { id } = Astro.params;
+
+if (!id) {
+  return Astro.redirect('/donghua');
+}
+
+let donghua;
+let episodes;
+let error;
+
+try {
+  [donghua, episodes] = await Promise.all([
+    getDonghuaDetail(id),
+    getDonghuaEpisodes(id)
+  ]);
+} catch (e) {
+  error = e instanceof Error ? e.message : 'Failed to load donghua details';
+  console.error('Error fetching donghua detail:', e);
+}
+---
+
+<BaseLayout title={donghua?.title ? `${donghua.title} - StreamHub` : 'Donghua - StreamHub'}>
+  <Header />
+  
+  <main>
+    {error || !donghua ? (
+      <div class="container section">
+        <div class="error-message">
+          <h2>Donghua Not Found</h2>
+          <p>{error || 'The donghua you are looking for does not exist'}</p>
+          <a href="/donghua" class="btn btn-primary mt-lg">Browse Donghua</a>
+        </div>
+      </div>
+    ) : (
+      <>
+        <!-- Detail Hero -->
+        <section class="detail-hero">
+          <div class="detail-hero-bg">
+            <img src={donghua.image} alt={donghua.title} class="detail-hero-image" />
+            <div class="detail-hero-gradient"></div>
+          </div>
+          <div class="container">
+            <div class="detail-hero-content">
+              <div class="detail-poster">
+                <img src={donghua.image} alt={donghua.title} />
+              </div>
+              <div class="detail-info">
+                <h1 class="detail-title">{donghua.title}</h1>
+                
+                <div class="detail-meta">
+                  {donghua.rating && (
+                    <span class="detail-rating">
+                      <span class="text-accent">★</span> {donghua.rating}
+                    </span>
+                  )}
+                  {donghua.releaseDate && <span>{donghua.releaseDate}</span>}
+                  {donghua.status && <span>{donghua.status}</span>}
+                  {donghua.episodes && <span>{donghua.episodes} Episodes</span>}
+                </div>
+                
+                {donghua.genres && donghua.genres.length > 0 && (
+                  <div class="detail-genres">
+                    {donghua.genres.map((genre) => (
+                      <span class="badge">{genre}</span>
+                    ))}
+                  </div>
+                )}
+                
+                {donghua.description && (
+                  <p class="detail-description">{donghua.description}</p>
+                )}
+                
+                {episodes && episodes.length > 0 && (
+                  <div class="detail-actions">
+                    <a href={`/donghua/watch/${id}/${episodes[0].number || 1}`} class="btn btn-primary">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                      </svg>
+                      Play Episode 1
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Episodes List -->
+        {episodes && episodes.length > 0 && (
+          <section class="container section">
+            <h2 class="section-title">Episodes</h2>
+            <div class="episodes-grid">
+              {episodes.map((episode) => (
+                <a 
+                  href={`/donghua/watch/${id}/${episode.number}`} 
+                  class="episode-card card-hover"
+                >
+                  <div class="episode-thumbnail">
+                    {episode.thumbnail ? (
+                      <img src={episode.thumbnail} alt={`Episode ${episode.number}`} />
+                    ) : (
+                      <div class="episode-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M8 5v14l11-7z"/>
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+                  <div class="episode-info">
+                    <h3 class="episode-number">Episode {episode.number}</h3>
+                    {episode.title && <p class="episode-title">{episode.title}</p>}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </>
+    )}
+  </main>
+  
+  <Footer />
+</BaseLayout>
+
+<style>
+  .detail-hero {
+    position: relative;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-3xl);
+  }
+  
+  .detail-hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+  }
+  
+  .detail-hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(20px);
+    transform: scale(1.1);
+    opacity: 0.3;
+  }
+  
+  .detail-hero-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 0%, var(--color-bg-primary) 100%);
+  }
+  
+  .detail-hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-3xl) 0;
+  }
+  
+  .detail-poster {
+    flex: 0 0 auto;
+    width: 300px;
+  }
+  
+  .detail-poster img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .detail-info {
+    flex: 1;
+  }
+  
+  .detail-title {
+    font-size: clamp(28px, 4vw, 48px);
+    margin-bottom: var(--spacing-md);
+  }
+  
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+  
+  .detail-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .detail-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .detail-description {
+    line-height: 1.8;
+    margin-bottom: var(--spacing-lg);
+    max-width: 700px;
+  }
+  
+  .detail-actions {
+    display: flex;
+    gap: var(--spacing-md);
+  }
+  
+  .episodes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+  }
+  
+  .episode-card {
+    display: flex;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .episode-thumbnail {
+    flex: 0 0 auto;
+    width: 120px;
+    aspect-ratio: 16 / 9;
+    background-color: var(--color-bg-card);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  
+  .episode-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .episode-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+  }
+  
+  .episode-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  
+  .episode-number {
+    font-size: 16px;
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--spacing-xs);
+  }
+  
+  .episode-title {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+  }
+  
+  .error-message {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-lg);
+  }
+  
+  @media (max-width: 768px) {
+    .detail-hero-content {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    
+    .detail-poster {
+      width: 200px;
+    }
+    
+    .detail-actions {
+      justify-content: center;
+    }
+    
+    .episode-card {
+      flex-direction: column;
+    }
+    
+    .episode-thumbnail {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  export const prerender = false;
+</script>

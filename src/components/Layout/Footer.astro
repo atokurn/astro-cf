@@ -1,0 +1,97 @@
+---
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3 class="footer-title">StreamHub</h3>
+        <p class="footer-text">Watch the latest drama series and donghua anime online.</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4 class="footer-heading">Browse</h4>
+        <ul class="footer-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/drama">Drama</a></li>
+          <li><a href="/donghua">Donghua</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4 class="footer-heading">Info</h4>
+        <p class="footer-text text-muted">Powered by Drama Queen API</p>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p class="text-muted">&copy; {new Date().getFullYear()} StreamHub. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background-color: var(--color-bg-secondary);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    margin-top: var(--spacing-3xl);
+  }
+  
+  .footer-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-2xl) 0;
+  }
+  
+  .footer-title {
+    font-size: 24px;
+    margin-bottom: var(--spacing-md);
+    color: var(--color-accent-green);
+  }
+  
+  .footer-heading {
+    font-size: 16px;
+    margin-bottom: var(--spacing-md);
+    color: var(--color-text-primary);
+  }
+  
+  .footer-text {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  
+  .footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .footer-links li {
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .footer-links a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color var(--transition-fast);
+  }
+  
+  .footer-links a:hover {
+    color: var(--color-accent-green);
+  }
+  
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding: var(--spacing-lg) 0;
+    text-align: center;
+  }
+  
+  @media (max-width: 768px) {
+    .footer-content {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-lg);
+    }
+  }
+</style>

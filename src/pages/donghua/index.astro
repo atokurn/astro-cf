@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Layout/Header.astro';
+import Footer from '@/components/Layout/Footer.astro';
+import ContentCard from '@/components/Card/ContentCard.astro';
+import Pagination from '@/components/Pagination.astro';
+import { getDonghuaList } from '@/lib/api/donghua';
+
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+
+let donghuaData;
+let error;
+
+try {
+  donghuaData = await getDonghuaList(page);
+} catch (e) {
+  error = e instanceof Error ? e.message : 'Failed to load donghua';
+  console.error('Error fetching donghua list:', e);
+}
+---
+
+<BaseLayout title="Browse Donghua - StreamHub">
+  <Header />
+  
+  <main class="container section">
+    <h1 class="page-title">Donghua (Chinese Animation)</h1>
+    
+    {error ? (
+      <div class="error-message">
+        <p>{error}</p>
+      </div>
+    ) : donghuaData && (
+      <>
+        <div class="grid grid-cols-6">
+          {donghuaData.data.map((donghua) => (
+            <div class="stagger-item">
+              <ContentCard item={donghua} type="donghua" />
+            </div>
+          ))}
+        </div>
+        
+        {donghuaData.totalPages > 1 && (
+          <Pagination 
+            currentPage={donghuaData.page}
+            totalPages={donghuaData.totalPages}
+            baseUrl="/donghua?page="
+          />
+        )}
+      </>
+    )}
+  </main>
+  
+  <Footer />
+</BaseLayout>
+
+<style>
+  .page-title {
+    font-size: var(--font-size-section);
+    margin-bottom: var(--spacing-xl);
+  }
+  
+  .error-message {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-lg);
+    color: var(--color-text-secondary);
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Layout/Header.astro';
+import Footer from '@/components/Layout/Footer.astro';
+import ContentCard from '@/components/Card/ContentCard.astro';
+import Pagination from '@/components/Pagination.astro';
+import { getDramaList } from '@/lib/api/drama';
+
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+
+let dramaData;
+let error;
+
+try {
+  dramaData = await getDramaList(page, 24);
+} catch (e) {
+  error = e instanceof Error ? e.message : 'Failed to load dramas';
+  console.error('Error fetching drama list:', e);
+}
+---
+
+<BaseLayout title="Browse Drama Series - StreamHub">
+  <Header />
+  
+  <main class="container section">
+    <h1 class="page-title">Drama Series</h1>
+    
+    {error ? (
+      <div class="error-message">
+        <p>{error}</p>
+      </div>
+    ) : dramaData && (
+      <>
+        <div class="grid grid-cols-6">
+          {dramaData.data.map((drama) => (
+            <div class="stagger-item">
+              <ContentCard item={drama} type="drama" />
+            </div>
+          ))}
+        </div>
+        
+        {dramaData.totalPages > 1 && (
+          <Pagination 
+            currentPage={dramaData.page}
+            totalPages={dramaData.totalPages}
+            baseUrl="/drama?page="
+          />
+        )}
+      </>
+    )}
+  </main>
+  
+  <Footer />
+</BaseLayout>
+
+<style>
+  .page-title {
+    font-size: var(--font-size-section);
+    margin-bottom: var(--spacing-xl);
+  }
+  
+  .error-message {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-lg);
+    color: var(--color-text-secondary);
+  }
+</style>

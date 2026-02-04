@@ -1,0 +1,157 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string;
+}
+
+const { currentPage, totalPages, baseUrl } = Astro.props;
+
+const pages = [];
+const maxVisible = 7;
+
+if (totalPages <= maxVisible) {
+  for (let i = 1; i <= totalPages; i++) {
+    pages.push(i);
+  }
+} else {
+  if (currentPage <= 4) {
+    for (let i = 1; i <= 5; i++) pages.push(i);
+    pages.push('...');
+    pages.push(totalPages);
+  } else if (currentPage >= totalPages - 3) {
+    pages.push(1);
+    pages.push('...');
+    for (let i = totalPages - 4; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    pages.push('...');
+    for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i);
+    pages.push('...');
+    pages.push(totalPages);
+  }
+}
+---
+
+<div class="pagination">
+  {currentPage > 1 && (
+    <a href={`${baseUrl}${currentPage - 1}`} class="pagination-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      Previous
+    </a>
+  )}
+  
+  <div class="pagination-numbers">
+    {pages.map((page) => {
+      if (page === '...') {
+        return <span class="pagination-ellipsis">...</span>;
+      }
+      const pageNum = page as number;
+      return (
+        <a 
+          href={`${baseUrl}${pageNum}`}
+          class={`pagination-number ${currentPage === pageNum ? 'active' : ''}`}
+        >
+          {pageNum}
+        </a>
+      );
+    })}
+  </div>
+  
+  {currentPage < totalPages && (
+    <a href={`${baseUrl}${currentPage + 1}`} class="pagination-btn">
+      Next
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </a>
+  )}
+</div>
+
+<style>
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-2xl);
+    margin-bottom: var(--spacing-2xl);
+  }
+  
+  .pagination-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-normal);
+  }
+  
+  .pagination-btn:hover {
+    background-color: var(--color-accent-green);
+    transform: translateY(-2px);
+  }
+  
+  .pagination-numbers {
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+  
+  .pagination-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-normal);
+  }
+  
+  .pagination-number:hover {
+    background-color: var(--color-bg-card);
+    color: var(--color-text-primary);
+  }
+  
+  .pagination-number.active {
+    background-color: var(--color-accent-green);
+    color: var(--color-text-primary);
+  }
+  
+  .pagination-ellipsis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--color-text-muted);
+  }
+  
+  @media (max-width: 480px) {
+    .pagination {
+      flex-wrap: wrap;
+    }
+    
+    .pagination-number {
+      width: 36px;
+      height: 36px;
+      font-size: 12px;
+    }
+    
+    .pagination-btn {
+      font-size: 12px;
+      padding: var(--spacing-xs) var(--spacing-sm);
+    }
+  }
+</style>

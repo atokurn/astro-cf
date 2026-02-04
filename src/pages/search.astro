@@ -1,0 +1,99 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Layout/Header.astro';
+import Footer from '@/components/Layout/Footer.astro';
+import ContentCard from '@/components/Card/ContentCard.astro';
+import Pagination from '@/components/Pagination.astro';
+import { searchDrama } from '@/lib/api/drama';
+
+const query = Astro.url.searchParams.get('q') || '';
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+
+let searchResults;
+let error;
+
+if (query) {
+  try {
+    searchResults = await searchDrama(query, page);
+  } catch (e) {
+    error = e instanceof Error ? e.message : 'Failed to search';
+    console.error('Error searching:', e);
+  }
+}
+---
+
+<BaseLayout title={query ? `Search: ${query} - StreamHub` : 'Search - StreamHub'}>
+  <Header />
+  
+  <main class="container section">
+    <h1 class="page-title">
+      {query ? `Search Results for "${query}"` : 'Search'}
+    </h1>
+    
+    {!query ? (
+      <div class="empty-state">
+        <p>Enter a search term to find dramas</p>
+      </div>
+    ) : error ? (
+      <div class="error-message">
+        <p>{error}</p>
+      </div>
+    ) : searchResults && searchResults.data.length > 0 ? (
+      <>
+        <p class="results-count text-secondary mb-lg">
+          Found {searchResults.totalItems} results
+        </p>
+        
+        <div class="grid grid-cols-6">
+          {searchResults.data.map((drama) => (
+            <div class="stagger-item">
+              <ContentCard item={drama} type="drama" />
+            </div>
+          ))}
+        </div>
+        
+        {searchResults.totalPages > 1 && (
+          <Pagination 
+            currentPage={searchResults.page}
+            totalPages={searchResults.totalPages}
+            baseUrl={`/search?q=${encodeURIComponent(query)}&page=`}
+          />
+        )}
+      </>
+    ) : (
+      <div class="empty-state">
+        <p>No results found for "{query}"</p>
+        <p class="text-muted">Try different keywords</p>
+      </div>
+    )}
+  </main>
+  
+  <Footer />
+</BaseLayout>
+
+<style>
+  .page-title {
+    font-size: var(--font-size-section);
+    margin-bottom: var(--spacing-xl);
+  }
+  
+  .results-count {
+    font-size: 14px;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-lg);
+  }
+  
+  .empty-state p {
+    color: var(--color-text-secondary);
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .error-message {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-lg);
+    color: var(--color-text-secondary);
+  }
+</style>

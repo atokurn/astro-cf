@@ -1,0 +1,178 @@
+---
+const currentPath = Astro.url.pathname;
+---
+
+<header class="header">
+  <div class="container">
+    <nav class="nav">
+      <a href="/" class="logo">
+        <span class="logo-text">Stream<span class="logo-accent">Hub</span></span>
+      </a>
+      
+      <ul class="nav-menu">
+        <li><a href="/" class={currentPath === '/' ? 'active' : ''}>Home</a></li>
+        <li><a href="/drama" class={currentPath.startsWith('/drama') ? 'active' : ''}>Drama</a></li>
+        <li><a href="/donghua" class={currentPath.startsWith('/donghua') ? 'active' : ''}>Donghua</a></li>
+      </ul>
+      
+      <div class="nav-search">
+        <form action="/search" method="get" class="search-form">
+          <input 
+            type="search" 
+            name="q" 
+            placeholder="Search..." 
+            class="search-input"
+            value={Astro.url.searchParams.get('q') || ''}
+          />
+          <button type="submit" class="search-btn" aria-label="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.35-4.35"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+      
+      <button class="mobile-menu-btn" aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: rgba(17, 19, 25, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xl);
+    padding: var(--spacing-md) 0;
+  }
+  
+  .logo {
+    font-size: 24px;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  
+  .logo-accent {
+    color: var(--color-accent-green);
+  }
+  
+  .nav-menu {
+    display: flex;
+    list-style: none;
+    gap: var(--spacing-lg);
+    margin: 0;
+    padding: 0;
+  }
+  
+  .nav-menu a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+    transition: color var(--transition-fast);
+    padding: var(--spacing-sm) 0;
+    position: relative;
+  }
+  
+  .nav-menu a:hover,
+  .nav-menu a.active {
+    color: var(--color-text-primary);
+  }
+  
+  .nav-menu a.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--color-accent-green);
+  }
+  
+  .nav-search {
+    margin-left: auto;
+  }
+  
+  .search-form {
+    display: flex;
+    align-items: center;
+    background-color: var(--color-bg-secondary);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: border-color var(--transition-fast);
+  }
+  
+  .search-form:focus-within {
+    border-color: var(--color-accent-green);
+  }
+  
+  .search-input {
+    background: none;
+    border: none;
+    outline: none;
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: var(--color-text-primary);
+    width: 250px;
+    font-family: inherit;
+  }
+  
+  .search-input::placeholder {
+    color: var(--color-text-muted);
+  }
+  
+  .search-btn {
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: color var(--transition-fast);
+  }
+  
+  .search-btn:hover {
+    color: var(--color-accent-green);
+  }
+  
+  .mobile-menu-btn {
+    display: none;
+    color: var(--color-text-primary);
+  }
+  
+  @media (max-width: 768px) {
+    .nav-menu {
+      display: none;
+    }
+    
+    .search-input {
+      width: 150px;
+    }
+    
+    .mobile-menu-btn {
+      display: block;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .nav {
+      gap: var(--spacing-md);
+    }
+    
+    .search-input {
+      width: 100px;
+    }
+  }
+</style>

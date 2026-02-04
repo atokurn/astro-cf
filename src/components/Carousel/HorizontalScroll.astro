@@ -1,0 +1,74 @@
+---
+interface Props {
+  title: string;
+  items: any[];
+  type?: 'drama' | 'donghua';
+}
+
+const { title, items, type = 'drama' } = Astro.props;
+
+import ContentCard from '@/components/Card/ContentCard.astro';
+---
+
+<section class="carousel-section">
+  <h2 class="section-title">{title}</h2>
+  <div class="carousel">
+    <div class="carousel-track">
+      {items.map((item, index) => (
+        <div class="carousel-item stagger-item" style={`animation-delay: ${index * 0.05}s`}>
+          <ContentCard item={item} type={type} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .carousel-section {
+    margin-bottom: var(--spacing-2xl);
+  }
+  
+  .carousel {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent-green) var(--color-bg-secondary);
+  }
+  
+  .carousel::-webkit-scrollbar {
+    height: 8px;
+  }
+  
+  .carousel::-webkit-scrollbar-track {
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-sm);
+  }
+  
+  .carousel::-webkit-scrollbar-thumb {
+    background: var(--color-accent-green);
+    border-radius: var(--radius-sm);
+  }
+  
+  .carousel-track {
+    display: flex;
+    gap: var(--spacing-md);
+    padding-bottom: var(--spacing-md);
+  }
+  
+  .carousel-item {
+    flex: 0 0 auto;
+    width: 180px;
+  }
+  
+  @media (max-width: 768px) {
+    .carousel-item {
+      width: 140px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .carousel-item {
+      width: 120px;
+    }
+  }
+</style>
