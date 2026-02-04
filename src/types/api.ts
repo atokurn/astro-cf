@@ -90,4 +90,6 @@ export interface HomeData {
     popular: Drama[];
     latest: Drama[];
     featured?: Drama;
+    ongoing?: Drama[];
+    completed?: Drama[];
 }

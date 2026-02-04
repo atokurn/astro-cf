@@ -1,0 +1,125 @@
+---
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/drama', label: 'Drama', icon: 'tv' },
+  { href: '/donghua', label: 'Donghua', icon: 'play' },
+  { href: '/search', label: 'Search', icon: 'search' },
+];
+---
+
+<nav class="bottom-nav">
+  {navItems.map(item => {
+    const isActive = item.href === '/' 
+      ? currentPath === '/' 
+      : currentPath.startsWith(item.href);
+      
+    return (
+      <a href={item.href} class={`nav-item ${isActive ? 'active' : ''}`}>
+        <div class="icon-container">
+          {item.icon === 'home' && (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          )}
+          {item.icon === 'tv' && (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+              <polyline points="17 2 12 7 7 2"></polyline>
+            </svg>
+          )}
+          {item.icon === 'play' && (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+          )}
+          {item.icon === 'search' && (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          )}
+        </div>
+        <span class="label">{item.label}</span>
+      </a>
+    );
+  })}
+</nav>
+
+<style>
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px; /* Base height */
+    background-color: rgba(17, 19, 25, 0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 1000;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    padding: 6px 0;
+    gap: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 16px;
+    border-radius: var(--radius-full);
+    transition: background-color var(--transition-fast);
+  }
+  
+  .icon-container svg {
+    width: 20px;
+    height: 20px;
+    transition: all var(--transition-fast);
+  }
+
+  .label {
+    font-size: 10px;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .nav-item.active {
+    color: var(--color-text-primary);
+  }
+  
+  .nav-item.active .icon-container {
+    background-color: rgba(0, 204, 76, 0.15); /* Tint color */
+  }
+
+  .nav-item.active .icon-container svg {
+    stroke: var(--color-accent-green);
+    fill: rgba(0, 204, 76, 0.2);
+  }
+  
+  .nav-item:active {
+    transform: scale(0.95);
+  }
+
+  @media (max-width: 768px) {
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+  }
+</style>

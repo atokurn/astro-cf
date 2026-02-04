@@ -74,6 +74,22 @@ const featured = homeData?.popular?.[0] || homeData?.latest?.[0];
               type="drama"
             />
           )}
+
+          {homeData?.ongoing && homeData.ongoing.length > 0 && (
+            <HorizontalScroll 
+              title="Ongoing Dramas" 
+              items={homeData.ongoing} 
+              type="drama"
+            />
+          )}
+
+          {homeData?.completed && homeData.completed.length > 0 && (
+            <HorizontalScroll 
+              title="Completed Dramas" 
+              items={homeData.completed} 
+              type="drama"
+            />
+          )}
         </div>
       </>
     )}

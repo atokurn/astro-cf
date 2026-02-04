@@ -8,7 +8,8 @@ interface Props {
 }
 
 const { item, type = 'drama', badge } = Astro.props;
-const detailUrl = `/${type}/${item.id}`;
+// Workflow update: Direct to watch page (Episode 1)
+const detailUrl = `/${type}/watch/${item.id}/1`;
 ---
 
 <a href={detailUrl} class="content-card card-hover">

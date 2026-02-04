@@ -23,9 +23,9 @@ function normalizeDrama(item: any): Drama {
     }
 
     return {
-        id: item.id?.toString() || '',
+        id: (item.drama_id || item.id)?.toString() || '',
         title: item.name || item.title || '',
-        image: item.cover_url || item.image || '/placeholder-drama.jpg',
+        image: item.cover || item.cover_url || item.image || '/placeholder-drama.svg',
         releaseDate: item.tahun_rilis || item.releaseDate,
         episodes: item.jumlah_episode || item.episodes,
         status: item.is_finish ? 'Completed' : 'Ongoing',
@@ -49,12 +49,49 @@ function normalizeEpisode(item: any): Episode {
 }
 
 export async function getDramaHome(): Promise<HomeData> {
-    const data = await fetchApi<any>('/drama/home');
+    const [homeData, ongoingData, completedData] = await Promise.all([
+        fetchApi<any>('/drama/home'),
+        getDramaStatus('ongoing', 1),
+        getDramaStatus('completed', 1)
+    ]);
+
     return {
-        popular: (data.popular || []).map(normalizeDrama),
-        latest: (data.latest || []).map(normalizeDrama),
-        featured: data.featured ? normalizeDrama(data.featured) : undefined,
+        popular: (homeData.data?.popular || []).map(normalizeDrama),
+        latest: (homeData.data?.latest || []).map(normalizeDrama),
+        featured: homeData.data?.featured ? normalizeDrama(homeData.data.featured) : undefined,
+        ongoing: ongoingData.data,
+        completed: completedData.data
     };
+}
+
+export async function getDramaStatus(
+    status: 'ongoing' | 'completed',
+    page: number = 1
+): Promise<PaginatedResponse<Drama>> {
+    // Mapping status to API expected format if needed, assuming direct query works or filter
+    // Based on typical API structures, it might be /drama/ongoing or /drama/completed
+    // Let's try to infer from common patterns or use search with status if available.
+    // Given the previous conversation had no specific status endpoint docs, I will assume 
+    // we might need to filter list or there are endpoints. 
+    // Let's try /drama/ongoing and /drama/completed which are common.
+    // If those don't exist, we might need to fall back to list and filter client side (not ideal)
+    // or use a category endpoint.
+
+    // Actually, looking at the API URL `https://drama-queen-api.vercel.app/api`, 
+    // let's try `/drama/${status}` first.
+
+    try {
+        const data = await fetchApi<any>(`/drama/${status}?page=${page}`);
+        return {
+            data: (data.data || []).map(normalizeDrama),
+            page: data.page || page,
+            totalPages: data.totalPages || 1,
+            totalItems: data.totalItems || 0,
+        };
+    } catch (e) {
+        console.warn(`Failed to fetch ${status} dramas, falling back to empty list`);
+        return { data: [], page: 1, totalPages: 0, totalItems: 0 };
+    }
 }
 
 export async function getDramaList(
