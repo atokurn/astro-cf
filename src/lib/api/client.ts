@@ -1,5 +1,5 @@
 const API_BASE_URL = 'https://drama-queen-api.vercel.app/api';
-const REQUEST_TIMEOUT = 10000; // 10 seconds
+const REQUEST_TIMEOUT = 30000; // 30 seconds
 
 export class ApiError extends Error {
     constructor(

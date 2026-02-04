@@ -21,17 +21,36 @@ let recommendations;
 let error;
 
 try {
-  const [donghuaData, episodesData, listData] = await Promise.all([
+  // Fetch data in parallel but handle failures gracefully
+  const results = await Promise.allSettled([
     getDonghuaDetail(id),
     getDonghuaEpisodes(id),
     getDonghuaList(1)
   ]);
   
-  donghua = donghuaData;
-  episodes = episodesData;
-  recommendations = listData.data;
+  // Handle donghua detail
+  if (results[0].status === 'fulfilled') {
+    donghua = results[0].value;
+  } else {
+    console.error('Failed to fetch donghua detail:', results[0].reason);
+  }
   
-  currentEpisode = episodes.find(ep => ep.number === episodeNum);
+  // Handle episodes
+  if (results[1].status === 'fulfilled') {
+    episodes = results[1].value;
+    currentEpisode = episodes.find(ep => ep.number === episodeNum);
+  } else {
+    console.error('Failed to fetch episodes:', results[1].reason);
+    error = 'Failed to load episodes';
+  }
+  
+  // Handle recommendations (optional)
+  if (results[2].status === 'fulfilled') {
+    recommendations = results[2].value.data;
+  } else {
+    console.error('Failed to fetch donghua list:', results[2].reason);
+    recommendations = []; // Fallback to empty
+  }
 } catch (e) {
   error = e instanceof Error ? e.message : 'Failed to load episode';
   console.error('Error fetching watch data:', e);
@@ -56,103 +75,102 @@ const nextEpisode = episodes?.find(ep => ep.number === episodeNum + 1);
       </div>
     ) : (
       <>
-        {/* Sticky Video Player Section */}
-        <div class="sticky-player">
-          <div class="player-header mobile-only">
-             <button onclick="history.back()" class="back-btn">
-               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-             </button>
-             <span class="header-title truncate">{currentEpisode.title || `Episode ${episodeNum}`}</span>
+        <div class="watch-grid">
+          
+          {/* Main Column: Player + Info */}
+          <div class="main-column">
+             {/* Player Wrapper */}
+             <div class="player-wrapper">
+                <div class="player-header mobile-only">
+                   <button onclick="history.back()" class="back-btn">
+                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                   </button>
+                   <span class="header-title truncate">{currentEpisode.title || `Episode ${episodeNum}`}</span>
+                </div>
+
+                <VideoPlayer 
+                  videoUrl={currentEpisode.videoUrl || currentEpisode.servers?.[0]?.url}
+                  title={`Episode ${episodeNum}`}
+                  nextEpisodeUrl={nextEpisode ? `/donghua/watch/${id}/${nextEpisode.number}` : undefined}
+                  autoplay={true}
+                />
+             </div>
+
+             {/* Info Section */}
+             <div class="drama-info-section container">
+                <h1 class="drama-title">{donghua.title}</h1>
+                
+                <div class="drama-meta-row">
+                  <div class="rating-badge">
+                     <span class="star">★</span> {donghua.rating || 'N/A'}
+                  </div>
+                  <span class="meta-year">{donghua.year || '2025'}</span>
+                  <span class="meta-age">13+</span>
+                  <span class="meta-sub">Subtitle</span>
+                </div>
+
+                {/* Action Buttons */}
+                <div class="action-buttons">
+                   <button class="action-btn">
+                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                   </button>
+                   <button class="action-btn">
+                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                   </button>
+                   <button class="action-btn">
+                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                   </button>
+                </div>
+             </div>
           </div>
 
-          <VideoPlayer 
-            videoUrl={currentEpisode.videoUrl || currentEpisode.servers?.[0]?.url}
-            title={`Episode ${episodeNum}`}
-            nextEpisodeUrl={nextEpisode ? `/donghua/watch/${id}/${nextEpisode.number}` : undefined}
-            autoplay={true}
-          />
-        </div>
-        
-        <div class="content-scrollable">
-          <div class="container">
-            {/* Info Section */}
-            <div class="drama-info-section">
-              <h1 class="drama-title">{donghua.title}</h1>
-              
-              <div class="drama-meta-row">
-                <div class="rating-badge">
-                   <span class="star">★</span> {donghua.rating || 'N/A'}
+          {/* Sidebar Column */}
+          <div class="sidebar-column container">
+              <div class="tabs-container">
+                <div class="tabs-header">
+                  <button class="tab-btn active" data-tab="episodes">Pilih episode</button>
+                  <button class="tab-btn" data-tab="recommendations">Rekomendasi</button>
+                  <button class="tab-btn" data-tab="comments">Komentar</button>
                 </div>
-                <span class="meta-year">{donghua.year || '2025'}</span>
-                <span class="meta-age">13+</span>
-                <span class="meta-sub">Subtitle</span>
-                <button class="dropdown-btn">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-              </div>
 
-              {/* Action Buttons */}
-              <div class="action-buttons">
-                 <button class="action-btn">
-                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                 </button>
-                 <button class="action-btn">
-                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                 </button>
-                 <button class="action-btn">
-                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-                 </button>
-              </div>
-            </div>
-
-            {/* Tabs */}
-            <div class="tabs-container">
-              <div class="tabs-header">
-                <button class="tab-btn active" data-tab="episodes">Pilih episode</button>
-                <button class="tab-btn" data-tab="recommendations">Rekomendasi</button>
-                <button class="tab-btn" data-tab="comments">Komentar <span class="text-sm text-gray-500">456</span></button>
-              </div>
-
-              {/* Tab: Episodes */}
-              <div id="tab-episodes" class="tab-content active">
-                <div class="episodes-header">
-                   <span class="ep-count">Full {donghua.episodes || episodes.length} Episode</span>
-                   <button class="more-btn">Lebih banyak</button>
-                </div>
-                
-                <div class="episodes-grid-compact">
-                  {episodes.map((ep) => (
-                    <a 
-                      href={`/donghua/watch/${id}/${ep.number}`}
-                      class={`episode-chip ${ep.number === episodeNum ? 'active' : ''}`}
-                    >
-                      {ep.number}
-                      {ep.number === episodeNum && <span class="playing-indicator">Playing</span>}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              {/* Tab: Recommendations */}
-              <div id="tab-recommendations" class="tab-content">
-                  <div class="recommendations-grid">
-                    {recommendations && recommendations.map(item => (
-                       <ContentCard item={item} type="donghua" />
+                <div id="tab-episodes" class="tab-content active">
+                  <div class="episodes-header">
+                     <span class="ep-count">Full {donghua.episodes || episodes.length} Episode</span>
+                     <button class="more-btn">Lebih banyak</button>
+                  </div>
+                  
+                  <div class="episodes-grid-compact">
+                    {episodes.map((ep) => (
+                      <a 
+                        href={`/donghua/watch/${id}/${ep.number}`}
+                        class={`episode-chip ${ep.number === episodeNum ? 'active' : ''}`}
+                      >
+                        {ep.number}
+                        {ep.number === episodeNum && <span class="playing-indicator">Playing</span>}
+                      </a>
                     ))}
                   </div>
-              </div>
+                </div>
 
-              {/* Tab: Comments (Placeholder) */}
-              <div id="tab-comments" class="tab-content">
-                 <div class="comments-placeholder text-center py-8 text-gray-500">
-                    Komentar belum tersedia.
-                 </div>
-              </div>
+                <div id="tab-recommendations" class="tab-content">
+                    <div class="recommendations-grid">
+                      {recommendations && recommendations.map(item => (
+                         <ContentCard item={item} type="donghua" />
+                      ))}
+                    </div>
+                </div>
 
-            </div>
+                <div id="tab-comments" class="tab-content">
+                   <div class="comments-placeholder text-center py-8 text-gray-500">
+                      Komentar belum tersedia.
+                   </div>
+                </div>
+
+              </div>
           </div>
-          <Footer />
+
         </div>
+        <Footer />
       </>
     )}
   </div>
@@ -167,7 +185,14 @@ const nextEpisode = episodes?.find(ep => ep.number === episodeNum + 1);
       background-color: #0f1014;
   }
 
-  .sticky-player {
+  .watch-grid {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+  }
+
+  /* Player Wrapper - Sticky on Mobile */
+  .player-wrapper {
       position: sticky;
       top: 0;
       z-index: 50;
@@ -381,26 +406,66 @@ const nextEpisode = episodes?.find(ep => ep.number === episodeNum + 1);
       display: none;
   }
 
-  /* Responsive Adjustments */
-  @media (min-width: 768px) {
+  /* Responsive Adjustments: Desktop Grid */
+  @media (min-width: 1024px) {
       .mobile-only {
           display: none;
       }
       
-      .page-container {
-          flex-direction: row; /* Maybe desktop layout changes here later */
+      .watch-grid {
+          display: grid;
+          grid-template-columns: 1fr 350px;
+          gap: 2rem;
+          padding: 2rem 4rem;
+          max-width: 1600px;
+          margin: 0 auto;
+          align-items: start;
       }
       
-      .sticky-player {
-          /* Restore desktop behavior if needed, or keep simpler */
+      .player-wrapper {
+          position: relative;
+          z-index: auto;
+          border-radius: 12px;
+          overflow: hidden;
       }
       
+      .main-column {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+      }
+
+      .sidebar-column {
+          background: #18191d;
+          border-radius: 12px;
+          padding: 1rem;
+          position: sticky;
+          top: 2rem;
+          max-height: calc(100vh - 4rem);
+          overflow-y: auto;
+      }
+      
+      .tabs-header {
+          position: relative;
+          top: 0;
+          background: transparent;
+          gap: 1rem;
+          padding: 0.5rem 0;
+      }
+      
+      .tab-btn {
+          font-size: 0.9rem;
+      }
+
       .episodes-grid-compact {
+          display: grid;
           grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+          overflow-x: visible;
+          flex-wrap: wrap; 
       }
       
       .recommendations-grid {
-          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+           grid-template-columns: 1fr;
       }
   }
 </style>

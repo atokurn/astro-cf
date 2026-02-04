@@ -1,0 +1,15 @@
+Fetching detail for ID: 2105
+Detail keys: [ 'success', 'status', 'data', 'raw' ]
+Detail.data keys: [
+  'id',             'name',
+  'negara',         'genre',
+  'type',           'views',
+  'desc',           'link_trailer',
+  'tahun_rilis',    'is_finish',
+  'is_coming',      'rating',
+  'jumlah_episode', 'episode_final',
+  'cover_url',      'img_landscape_url',
+  'schedule',       'dominant_color',
+  'episodes'
+]
+Potential cast fields: []
