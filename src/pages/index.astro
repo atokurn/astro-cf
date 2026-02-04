@@ -44,10 +44,11 @@ const featured = homeData?.popular?.[0] || homeData?.latest?.[0];
                 <p class="hero-description fade-in">{featured.description}</p>
               )}
               <div class="hero-actions fade-in">
-                <a href={`/drama/${featured.id}`} class="btn-play">
+                <a href={`/${featured.type?.toLowerCase() || 'drama'}/watch/${featured.id}/1`} class="btn-play">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
                     <path d="M8 5v14l11-7z"/>
                   </svg>
+                  <span>Play Now</span>
                 </a>
                 <a href={`/drama/${featured.id}`} class="btn btn-secondary">
                   More Info
